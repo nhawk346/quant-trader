@@ -7,8 +7,9 @@ from quant_trader.data_provider import DataProvider
 
 class MarketSentiment:
 
-    def __init__(self, provider: DataProvider) -> None:
+    def __init__(self, provider: DataProvider, news_enabled: bool = True) -> None:
         self._provider = provider
+        self._news_enabled = news_enabled  # news feeds are Yahoo RSS
 
     def get_market_mood(self) -> dict:
         """Market mood: VIX, simple fear/greed estimate, SPY change."""
@@ -49,6 +50,8 @@ class MarketSentiment:
 
     def get_news_sentiment(self, symbol: str, max_items: int = 10) -> list[dict]:
         """Pull Yahoo Finance RSS news, return title + summary (truncated)."""
+        if not self._news_enabled:
+            return []
         url = (
             f"https://feeds.finance.yahoo.com/rss/2.0/headline"
             f"?s={symbol}&region=US&lang=en-US"

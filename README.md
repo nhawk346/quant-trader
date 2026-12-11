@@ -38,6 +38,8 @@ ib_port: 7497
 max_order_value: 10000.0
 max_daily_loss: 2000.0
 watchlist: [AAPL, MSFT, NVDA, TSLA, AMZN]
+data_source: ib          # Interactive Brokers (default); yfinance is opt-in only
+market_data_type: 1      # 1 = live, 3 = delayed (no IB data subscription needed)
 EOF
 
 # 3. Add to Claude Code MCP config
@@ -199,6 +201,8 @@ ib_port: 7497
 max_order_value: 10000.0
 max_daily_loss: 2000.0
 watchlist: [AAPL, MSFT, NVDA, TSLA, AMZN]
+data_source: ib          # Interactive Brokers (default); yfinance is opt-in only
+market_data_type: 1      # 1 = live, 3 = delayed (no IB data subscription needed)
 EOF
 
 # 3. 添加到 Claude Code MCP 配置

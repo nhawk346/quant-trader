@@ -54,9 +54,15 @@ mkdir -p reports
 
 ## 数据获取
 
-MCP Server 已连接时优先调用工具；否则自动降级到 `uv run python` + yfinance。
+**数据源：Interactive Brokers（TWS / IB Gateway）。禁止使用 Yahoo Finance / yfinance。**
 
-**yfinance 核心函数（所有模式共用）：**
+- 通过 MCP 工具（`get_quote` / `get_ohlcv` / `calc_indicators` 等）取数，底层为 `IBProvider`（`quant_trader/ib_provider.py`）
+- TWS 未运行或无法连接时，报告标注"数据暂不可用（IB 未连接）"，**不得**降级到其他来源，也不得编造数据
+- 无实时行情订阅时，在 `~/.quant-trader/config.yaml` 设 `market_data_type: 3`（IB 延迟行情）
+- A股指数（000001.SS / 000300.SS / 399006.SZ）IB 不提供，标注"IB 不支持"；A股个股经沪深港通（SEHKNTL / SEHKSZSE）获取
+- 内部人交易、新闻 RSS 原为 Yahoo 来源，现已停用
+
+**指标计算参考（`full_analysis` 的计算逻辑；数据须来自 IB，下方 yf 调用仅作结构参考，不得执行）：**
 
 ```python
 import yfinance as yf

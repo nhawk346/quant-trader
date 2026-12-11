@@ -10,7 +10,6 @@ import logging
 from dataclasses import dataclass
 
 import pandas as pd
-import yfinance as yf
 
 from quant_trader.data_provider import DataProvider
 

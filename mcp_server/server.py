@@ -9,11 +9,13 @@ Security:
 - All external data (news) truncated to 500 chars
 - Audit log for all order operations
 """
+from ib_insync import util
 from mcp.server.fastmcp import FastMCP
 
 from quant_trader.config import Config, DEFAULT_CONFIG_PATH
 from quant_trader.connection import IBConnection
-from quant_trader.data_provider import CachedProvider, YFinanceProvider
+from quant_trader.data_provider import CachedProvider
+from quant_trader.ib_provider import IBProvider
 from quant_trader.fundamental import Fundamental
 from quant_trader.market_data import MarketData
 from quant_trader.orders import OrderManager
@@ -26,13 +28,22 @@ from quant_trader.hot_stocks import HotStocks
 cfg = Config.load()
 conn = IBConnection(cfg)
 
-# DataProvider: CachedProvider wrapping YFinanceProvider
-_raw_provider = YFinanceProvider()
+# ib_insync runs its own event loop; allow it inside FastMCP's loop
+util.patchAsyncio()
+
+# DataProvider: Interactive Brokers by default. yfinance only if explicitly
+# opted into with `data_source: yfinance` in config.
+if cfg.data_source == "yfinance":
+    from quant_trader.data_provider import YFinanceProvider
+    _raw_provider = YFinanceProvider()
+else:
+    _raw_provider = IBProvider(conn, market_data_type=cfg.market_data_type)
 _provider = CachedProvider(_raw_provider, quote_ttl=60, info_ttl=3600)
 
 md = MarketData(_provider)
 ta = TechnicalAnalysis()
-sent = MarketSentiment(_provider)
+_yahoo = cfg.data_source == "yfinance"
+sent = MarketSentiment(_provider, news_enabled=_yahoo)
 fund = Fundamental(_provider)
 
 mcp = FastMCP("quant-trader")
@@ -301,6 +312,8 @@ def doctor() -> dict:
         "paper_mode": cfg.paper_mode,
         "ib_host": cfg.ib_host,
         "ib_port": cfg.ib_port,
+        "data_source": cfg.data_source,
+        "market_data_type": cfg.market_data_type,
         "ib_connected": conn.is_connected,
         "max_order_value": cfg.max_order_value,
         "max_daily_loss": cfg.max_daily_loss,
@@ -316,8 +329,8 @@ from quant_trader.macro_risk import MacroRisk
 from quant_trader.trade_journal import TradeJournal
 from datetime import date
 
-_macro = MacroRisk(_provider)
-_insider = InsiderTrading()
+_macro = MacroRisk(_provider, news_enabled=_yahoo)
+_insider = InsiderTrading() if _yahoo else None  # insider data is Yahoo-sourced
 _hot = HotStocks(_provider)
 _journal = TradeJournal()
 _workflow = DailyWorkflow(cfg, md, ta, sent, fund, _journal,
@@ -383,18 +396,24 @@ def get_risk_news(max_items: int = 10) -> list:
 @mcp.tool()
 def get_insider_transactions(symbol: str, max_items: int = 20) -> list:
     """获取个股内部人士交易记录（SEC Form 4）。追踪CEO/CFO/董事买卖动向"""
+    if _insider is None:
+        return [{"error": "insider data disabled: its only source is Yahoo Finance"}]
     return _insider.get_transactions(symbol, max_items)
 
 
 @mcp.tool()
 def get_insider_summary(symbol: str) -> dict:
     """内部人士买卖信号汇总：净买入/卖出金额、信号强度（bullish/bearish/neutral）"""
+    if _insider is None:
+        return {"error": "insider data disabled: its only source is Yahoo Finance"}
     return _insider.get_insider_summary(symbol)
 
 
 @mcp.tool()
 def screen_insider_activity(symbols: list[str], min_value: float = 100_000) -> list:
     """批量筛查内部人异常交易。按净卖出排序（最大风险在前）"""
+    if _insider is None:
+        return [{"error": "insider data disabled: its only source is Yahoo Finance"}]
     return _insider.screen_insider_activity(symbols, min_value)
 
 

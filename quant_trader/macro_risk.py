@@ -35,8 +35,9 @@ RISK_NEWS_FEEDS = [
 
 
 class MacroRisk:
-    def __init__(self, provider: DataProvider) -> None:
+    def __init__(self, provider: DataProvider, news_enabled: bool = True) -> None:
         self._provider = provider
+        self._news_enabled = news_enabled  # news feeds are Yahoo RSS
 
     def get_macro_dashboard(self) -> dict:
         """Fetch all macro risk indicators with current values and changes."""
@@ -173,6 +174,8 @@ class MacroRisk:
 
     def get_risk_news(self, max_items: int = 5) -> list[dict]:
         """Fetch geopolitical/macro risk news from multiple sources."""
+        if not self._news_enabled:
+            return []
         all_news: list[dict] = []
         for url in RISK_NEWS_FEEDS:
             try:

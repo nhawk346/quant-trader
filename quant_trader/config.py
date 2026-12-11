@@ -16,6 +16,7 @@ class Config:
     paper_mode: bool = True
     max_order_value: float = 10_000.0
     data_source: str = "ib"
+    market_data_type: int = 1
     max_daily_loss: float = 2000.0
     max_position_pct: float = 0.2
     watchlist: tuple[str, ...] = ("AAPL", "MSFT", "NVDA", "TSLA", "AMZN")
@@ -33,6 +34,7 @@ class Config:
             paper_mode=(mode != "live"),
             max_order_value=float(d.get("max_order_value", 10_000.0)),
             data_source=d.get("data_source", "ib"),
+            market_data_type=int(d.get("market_data_type", 1)),
             max_daily_loss=float(d.get("max_daily_loss", 2000.0)),
             max_position_pct=float(d.get("max_position_pct", 0.2)),
             watchlist=tuple(raw_watchlist),
