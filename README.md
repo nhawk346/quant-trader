@@ -43,7 +43,13 @@ EOF
 # 3. Add to Claude Code MCP config
 ```
 
-Add to your Claude Code MCP settings:
+Register it with Claude Code (user scope, available in every project):
+
+```bash
+claude mcp add --scope user quant-trader -- quant-trader
+```
+
+Or add it to your MCP settings by hand:
 
 ```json
 {
@@ -55,6 +61,8 @@ Add to your Claude Code MCP settings:
   }
 }
 ```
+
+Working from a clone of this repo? The checked-in `.mcp.json` registers the server via `uv run` automatically. Claude Code asks you to approve it the first time.
 
 Then ask Claude: `"run quant-trader doctor"` to verify.
 
@@ -196,7 +204,13 @@ EOF
 # 3. 添加到 Claude Code MCP 配置
 ```
 
-在 Claude Code MCP 配置中添加：
+注册到 Claude Code（用户级，所有项目可用）：
+
+```bash
+claude mcp add --scope user quant-trader -- quant-trader
+```
+
+或手动在 MCP 配置中添加：
 
 ```json
 {
@@ -208,6 +222,8 @@ EOF
   }
 }
 ```
+
+如果直接在克隆的仓库中使用，仓库自带的 `.mcp.json` 会通过 `uv run` 自动注册服务器，首次启动时 Claude Code 会请求确认。
 
 然后对 Claude 说：`"运行 quant-trader doctor"` 验证安装。
 
