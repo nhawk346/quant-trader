@@ -19,6 +19,7 @@ Nothing half-done. The skill was never tested with real runs.
 ## Decisions & context
 - Handoff note lives at .claude/HANDOFF.md. Work is committed on a work branch, never main, and pushed when the machine is temporary.
 - The skill was deliberately kept to SKILL.md only, with no scripts.
+- 2026-12-13: extended to work in chats without git, Blender and GameMaker (user wants it in their Blender and GameMaker projects in Claude).
 - install.sh only installs the quant-trader skill; it does not install this one.
 
 ## Open questions for the user
